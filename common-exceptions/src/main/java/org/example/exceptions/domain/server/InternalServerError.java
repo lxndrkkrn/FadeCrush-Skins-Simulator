@@ -1,0 +1,7 @@
+package org.example.exceptions.domain.server;
+
+public class InternalServerError extends RuntimeException {
+  public InternalServerError(String message) {
+    super(message);
+  }
+}
