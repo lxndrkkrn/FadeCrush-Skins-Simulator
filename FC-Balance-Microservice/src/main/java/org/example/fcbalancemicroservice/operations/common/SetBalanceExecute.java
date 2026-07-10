@@ -1,4 +1,4 @@
-package org.example.fcbalancemicroservice.balance_operations.common;
+package org.example.fcbalancemicroservice.operations.common;
 
 import org.example.fcbalancemicroservice.entities.Balance;
 import org.example.fcbalancemicroservice.strategies.BalanceStrategy;

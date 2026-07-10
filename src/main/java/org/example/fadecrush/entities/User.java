@@ -1,15 +1,15 @@
-package org.example.fadecrush.Entity;
+package org.example.fadecrush.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
-import jakarta.websocket.server.ServerEndpoint;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.example.fadecrush.Enum.UserState;
+import lombok.extern.slf4j.Slf4j;
+import org.example.fadecrush.enums.UserState;
 import org.hibernate.validator.constraints.URL;
 
 import java.math.BigDecimal;
@@ -19,6 +19,8 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @ToString()
+
+@Slf4j
 
 public class User {
 
@@ -37,10 +39,6 @@ public class User {
     @Size(min = 6, message = "Пароль должен содержать не менее 6 символов")
     private String password;
 
-    @NotNull
-    @PositiveOrZero
-    private BigDecimal balance = new BigDecimal("0");
-
     @URL(message = "Недоступная ссылка")
     private String tradeUrl;
 
@@ -51,9 +49,9 @@ public class User {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    private UserState state = UserState.ACTIVE;
+    private UserState state = UserState.PENDING;
 
-    public void setProfile(Profile newProfile) {
+    public void changeProfile(Profile newProfile) {
         if (newProfile == null) {
             if (this.profile != null) {
                 this.profile.setUser(null);
@@ -62,13 +60,11 @@ public class User {
             newProfile.setUser(this);
         }
         this.profile = newProfile;
+        log.info("Пользователю (ID: {}) установлён профиль (ID: {})", this.id, this.profile.getId());
     }
 
-    public void banUser() {
-        this.state = UserState.BANNED;
-    }
-
-    public void pardonUser() {
-        this.state = UserState.ACTIVE;
+    public void changeState(UserState state) {
+        this.state = state;
+        log.info("Пользователю {} выдан статус {}", this.id, state);
     }
 }

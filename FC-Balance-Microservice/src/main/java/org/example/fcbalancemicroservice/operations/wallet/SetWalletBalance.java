@@ -1,4 +1,4 @@
-package org.example.fcbalancemicroservice.balance_operations.wallet;
+package org.example.fcbalancemicroservice.operations.wallet;
 
 import org.example.fcbalancemicroservice.entities.Wallet;
 import org.example.fcbalancemicroservice.strategies.WalletStrategy;

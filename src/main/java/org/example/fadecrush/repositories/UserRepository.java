@@ -1,4 +1,7 @@
 package org.example.fadecrush.repositories;
 
-public interface UserRepository {
+import org.example.fadecrush.entities.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface UserRepository extends JpaRepository<User, Long> {
 }

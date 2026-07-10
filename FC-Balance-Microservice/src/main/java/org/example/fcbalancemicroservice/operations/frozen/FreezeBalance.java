@@ -1,4 +1,4 @@
-package org.example.fcbalancemicroservice.balance_operations.frozen;
+package org.example.fcbalancemicroservice.operations.frozen;
 
 import org.example.fcbalancemicroservice.entities.Balance;
 import org.example.fcbalancemicroservice.strategies.FrozenBalanceStrategy;

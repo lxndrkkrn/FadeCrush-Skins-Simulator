@@ -1,4 +1,13 @@
 package org.example.fadecrush.operations.Statistic;
 
-public class PickUpUpgrade {
+import org.example.fadecrush.entities.Profile;
+import org.example.fadecrush.strategies.StatisticStrategy;
+
+public class PickUpUpgrade implements StatisticStrategy {
+
+    @Override
+    public void execute(Profile profile) {
+        profile.addUpgradeCount();
+    }
+
 }

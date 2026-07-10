@@ -1,4 +1,13 @@
 package org.example.fadecrush.operations.Statistic;
 
-public class PickUpAviator {
+import org.example.fadecrush.entities.Profile;
+import org.example.fadecrush.strategies.StatisticStrategy;
+
+public class PickUpAviator implements StatisticStrategy {
+
+    @Override
+    public void execute(Profile profile) {
+        profile.addAviatorCount();
+    }
+
 }

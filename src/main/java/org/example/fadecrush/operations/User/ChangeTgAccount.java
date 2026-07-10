@@ -1,4 +1,4 @@
-package org.example.fadecrush.operations;
+package org.example.fadecrush.operations.User;
 
 import org.example.fadecrush.entities.User;
 import org.example.fadecrush.strategies.ChangeStrategy;
