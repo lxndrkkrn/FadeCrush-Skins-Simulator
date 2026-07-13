@@ -10,8 +10,9 @@ import org.example.fadecrush.enums.OutboxStatus;
 @Entity
 @Getter
 @Setter
-@Slf4j
 @Table(name = "outbox_delete_user")
+
+@Slf4j
 
 public class OutboxDeleteUser {
 

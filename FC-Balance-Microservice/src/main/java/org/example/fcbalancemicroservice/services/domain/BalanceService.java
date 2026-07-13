@@ -62,14 +62,11 @@ public class BalanceService {
     public void deleteBalance(Long id) {
         log.info("Попытка удаления баланса {}", id);
 
-        Balance balance = balanceRepository.findById(id)
-                        .orElseThrow(() -> new NotFound("Баланс не найден"));
-
-        balanceRepository.delete(balance);
+        balanceRepository.deleteById(id);
         log.info("Баланс {} удалён", id);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void deleteBalanceByUserId(Long id) {
         log.info("Попытка удаления баланса по id пользователя ({})", id);
 

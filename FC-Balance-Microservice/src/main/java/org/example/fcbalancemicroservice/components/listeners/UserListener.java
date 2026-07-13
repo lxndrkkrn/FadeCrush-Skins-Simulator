@@ -58,7 +58,7 @@ public class UserListener {
             JsonNode json = new ObjectMapper().readTree(message);
             userId = json.get("userId").asLong();
 
-            balanceService.deleteBalance(userId);
+            balanceService.deleteBalanceByUserId(userId);
 
             sendResponseDelete(userId, "SUCCESS");
 
