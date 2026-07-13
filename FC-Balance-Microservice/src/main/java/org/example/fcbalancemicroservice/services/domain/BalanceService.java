@@ -70,6 +70,17 @@ public class BalanceService {
     }
 
     @Transactional
+    public void deleteBalanceByUserId(Long id) {
+        log.info("Попытка удаления баланса по id пользователя ({})", id);
+
+        Balance balance = balanceRepository.findBalanceByUserId(id)
+                .orElseThrow(() -> new NotFound("Баланс не найден"));
+
+        balanceRepository.delete(balance);
+        log.info("Баланс {} у пользователя {} удалён", balance.getId(), id);
+    }
+
+    @Transactional
     public void changeOwner(Long id, Long ownerId) {
 
         Balance balance = balanceRepository.findById(id)

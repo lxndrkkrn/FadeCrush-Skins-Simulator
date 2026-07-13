@@ -1,8 +1,7 @@
-package org.example.fadecrush.components;
+package org.example.fadecrush.components.listeners;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.common.protocol.types.Field;
 import org.example.fadecrush.enums.UserState;
 import org.example.fadecrush.services.domain.UserService;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -15,7 +14,7 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 @Slf4j
 
-public class BalanceCreationListener {
+public class BalanceListener {
 
     private final UserService userService;
 
@@ -34,6 +33,21 @@ public class BalanceCreationListener {
             userService.changeState(userId, UserState.ACTIVE);
         } else {
             log.error("Произошла ошибка во время привязки баланса к пользователю");
+        }
+    }
+
+    @KafkaListener(topics = "user-deletion-topic", groupId = "user-service-group")
+    public void handleBalanceDeletion(String message) {
+        JsonNode json = new ObjectMapper().readTree(message);
+
+        Long userId = json.get("userId").asLong();
+        String status = json.get("status").asString();
+
+        if (status.equals("SUCCESS")) {
+            log.info("Баланс успешно удалён для пользователя {}", userId);
+            userService.deleteUser(userId);
+        } else {
+            log.error("Произошла ошибка во время удаления баланса у пользователя");
         }
     }
 

@@ -1,20 +1,19 @@
-package org.example.fadecrush.entities;
+package org.example.fadecrush.entities.outbox;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.apache.kafka.common.protocol.types.Field;
 import org.example.fadecrush.enums.OutboxStatus;
 
 @Entity
-@Table(name = "outbox_users")
+@Table(name = "outbox_create_users")
 @Getter
 @Setter
 @ToString
 
-public class OutboxUser {
+public class OutboxCreateUser {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -4,18 +4,18 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.BadRequest;
 import org.example.exceptions.domain.client.NotFound;
-import org.example.fadecrush.entities.OutboxUser;
+import org.example.fadecrush.entities.outbox.OutboxCreateUser;
+import org.example.fadecrush.entities.outbox.OutboxDeleteUser;
 import org.example.fadecrush.entities.Profile;
 import org.example.fadecrush.entities.User;
 import org.example.fadecrush.enums.ChangeType;
 import org.example.fadecrush.enums.UserState;
-import org.example.fadecrush.repositories.OutboxRepository;
+import org.example.fadecrush.repositories.OutboxCreateUserRepository;
+import org.example.fadecrush.repositories.OutboxDeleteUserRepository;
 import org.example.fadecrush.repositories.UserRepository;
 import org.example.fadecrush.strategies.ChangeStrategy;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
@@ -26,7 +26,8 @@ import java.util.Map;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final OutboxRepository outboxRepository;
+    private final OutboxCreateUserRepository outboxCreateUserRepository;
+    private final OutboxDeleteUserRepository outboxDeleteUserRepository;
 
     private final Map<ChangeType, ChangeStrategy> operations = Map.of(
 
@@ -52,7 +53,7 @@ public class UserService {
 
         userRepository.save(user);
 
-        OutboxUser outbox = new OutboxUser();
+        OutboxCreateUser outbox = new OutboxCreateUser();
 
         String topic = "user-creation-request";
         String payload = String.format("{\"userId\": %d}", user.getId());
@@ -60,7 +61,7 @@ public class UserService {
         outbox.setTopic(topic);
         outbox.setPayload(payload);
 
-        outboxRepository.save(outbox);
+        outboxCreateUserRepository.save(outbox);
 
         log.info("Пользователь {} начал создаваться, ждём ответа", user.getId());
 
@@ -74,8 +75,17 @@ public class UserService {
         User user = userRepository.findById(id)
                         .orElseThrow(() -> new NotFound("Пользователь не найден"));
 
-        userRepository.delete(user);
-        log.info("Пользователь удалён");
+        OutboxDeleteUser outbox = new OutboxDeleteUser();
+
+        String topic = "user-deletion-request";
+        String payload = String.format("{\"userId\": %d}", user.getId());
+
+        outbox.setTopic(topic);
+        outbox.setPayload(payload);
+
+        outboxDeleteUserRepository.save(outbox);
+
+        log.info("Пользователь {} начал удаляться, ждём ответа", user.getId());
     }
 
     @Transactional

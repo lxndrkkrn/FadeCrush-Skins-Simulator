@@ -1,4 +1,4 @@
-package org.example.fcbalancemicroservice.components;
+package org.example.fcbalancemicroservice.components.listeners;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,16 +7,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 
 @Component
 @Slf4j
 @RequiredArgsConstructor
 
-public class UserCreationListener {
+public class UserListener {
 
     private final KafkaTemplate<String, String> kafkaTemplate;
 
@@ -33,28 +31,60 @@ public class UserCreationListener {
 
             balanceService.createBalance(userId);
 
-            sendResponse(userId, "SUCCESS");
+            sendResponseCreate(userId, "SUCCESS");
 
         } catch (DataIntegrityViolationException e) {
 
             if (userId != null) {
-                sendResponse(userId, "SUCCESS");
+                sendResponseCreate(userId, "SUCCESS");
             }
 
         } catch (Exception e) {
 
             if (userId != null) {
-                sendResponse(userId, "FAILED");
+                sendResponseCreate(userId, "FAILED");
             }
 
         }
     }
 
-    private void sendResponse(Long userId, String status) {
+    @KafkaListener(topics = "user-deletion-request", groupId = "balance-service-group")
+    public void handleUserDeletion(String message) {
 
+        Long userId = null;
+
+        try {
+
+            JsonNode json = new ObjectMapper().readTree(message);
+            userId = json.get("userId").asLong();
+
+            balanceService.deleteBalance(userId);
+
+            sendResponseDelete(userId, "SUCCESS");
+
+        } catch (DataIntegrityViolationException e) {
+
+            if (userId != null) {
+                sendResponseDelete(userId, "SUCCESS");
+            }
+
+        } catch (Exception e) {
+
+            if (userId != null) {
+                sendResponseDelete(userId, "FAILED");
+            }
+
+        }
+    }
+
+    private void sendResponseCreate(Long userId, String status) {
         String responseJson = String.format("{\"userId\": %d, \"status\": \"%s\"}", userId, status);
         kafkaTemplate.send("balance-creation-results", responseJson);
+    }
 
+    private void sendResponseDelete(Long userId, String status) {
+        String responseJson = String.format("{\"userId\": %d, \"status\": \"%s\"}", userId, status);
+        kafkaTemplate.send("balance-deletion-results", responseJson);
     }
 
 }
