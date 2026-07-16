@@ -18,7 +18,7 @@ public class BalanceListener {
 
     private final UserService userService;
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
+    //private final KafkaTemplate<String, String> kafkaTemplate;
 
     @KafkaListener(topics = "balance-creation-results", groupId = "user-service-group")
     public void handleBalanceCreation(String message) {

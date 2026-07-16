@@ -1,11 +1,10 @@
-package org.example.fcskinsmicroservice.servicies.domain;
+package org.example.fcskinsmicroservice.services.domain;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.NotFound;
 import org.example.fcskinsmicroservice.entities.Inventory;
 import org.example.fcskinsmicroservice.entities.Skin;
-import org.example.fcskinsmicroservice.enums.InventoryStatus;
 import org.example.fcskinsmicroservice.repositories.InventoryRepository;
 import org.example.fcskinsmicroservice.repositories.SkinRepository;
 import org.springframework.stereotype.Service;

@@ -8,10 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
-import org.example.fcskinsmicroservice.enums.SkinRarity;
-import org.example.fcskinsmicroservice.enums.SkinMod;
-import org.example.fcskinsmicroservice.enums.SkinType;
-import org.example.fcskinsmicroservice.enums.SkinWear;
+import org.example.fcskinsmicroservice.enums.*;
 import org.hibernate.validator.constraints.Range;
 
 import java.math.BigDecimal;
@@ -59,6 +56,10 @@ public class Skin {
     @Positive(message = "Цена должна быть выше нуля")
     private BigDecimal price;
 
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private SkinStatus status = SkinStatus.NEW;
+
     public void changeName(String name) {
         log.info("Изменение названия скина на {}", name);
         this.name = name;
@@ -92,5 +93,10 @@ public class Skin {
     public void changePrice(BigDecimal price) {
         log.info("Изменение цены скина на {}", price);
         this.price = price;
+    }
+
+    public void changeStatus(SkinStatus status) {
+        log.info("Изменение статуса скина на {}", status);
+        this.status = status;
     }
 }

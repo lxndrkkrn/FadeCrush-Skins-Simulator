@@ -1,13 +1,12 @@
-package org.example.fcskinsmicroservice.servicies.domain;
+package org.example.fcskinsmicroservice.services.domain;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.NotFound;
 import org.example.fcskinsmicroservice.entities.Skin;
-import org.example.fcskinsmicroservice.enums.SkinMod;
-import org.example.fcskinsmicroservice.enums.SkinRarity;
-import org.example.fcskinsmicroservice.enums.SkinType;
-import org.example.fcskinsmicroservice.enums.SkinWear;
+import org.example.fcskinsmicroservice.entities.outbox.OutboxCreateSkin;
+import org.example.fcskinsmicroservice.enums.*;
+import org.example.fcskinsmicroservice.repositories.OutboxCreateSkinRepository;
 import org.example.fcskinsmicroservice.repositories.SkinRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +21,7 @@ import java.util.List;
 public class SkinService {
 
     private final SkinRepository skinRepository;
+    private final OutboxCreateSkinRepository outboxCreateSkinRepository;
 
     @Transactional
     public Skin createSkin(String name, SkinType type, SkinRarity rarity, SkinMod mod, SkinWear wear, Float skinFloat, BigDecimal price) {
@@ -37,8 +37,19 @@ public class SkinService {
         skin.setSkinFloat(skinFloat);
         skin.setPrice(price);
 
-        skinRepository.save(skin);
-        log.info("Скин {} {} | {} ({} - {}): {} создан", mod, type, name, wear, skinFloat, price);
+        skinRepository.saveAndFlush(skin);
+
+        OutboxCreateSkin outbox = new OutboxCreateSkin();
+
+        String topic = "skin-creation-request";
+        String payload = String.format("{\"skinId\": %d}", skin.getId());
+
+        outbox.setTopic(topic);
+        outbox.setPayload(payload);
+
+        outboxCreateSkinRepository.save(outbox);
+
+        log.info("Скин {} {} | {} ({} - {}): {} создан, ожидаем подтверждения...", mod, type, name, wear, skinFloat, price);
 
         return skin;
     }
@@ -71,6 +82,18 @@ public class SkinService {
 
         return skinRepository.findById(id)
                 .orElseThrow(() -> new NotFound("Такого скина не существует"));
+    }
+
+    @Transactional
+    public void changeStatus(Long id, SkinStatus status) {
+        log.info("Попытка сменить скину {} статус на {}", id, status);
+
+        Skin skin = skinRepository.findById(id)
+                .orElseThrow(() -> new NotFound("Скин не найден"));
+
+        skin.changeStatus(status);
+
+        skinRepository.save(skin);
     }
 
 }
